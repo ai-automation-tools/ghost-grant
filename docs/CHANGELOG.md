@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- The upstream check queued the move to GitHub REST API version `2026-03-10` (`2022-11-28` is supported until March 10, 2028) and recorded the Pages and ESLint rows as checked. *Upstream*
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
 
 **Docs**
