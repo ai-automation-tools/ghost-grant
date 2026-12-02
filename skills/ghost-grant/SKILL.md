@@ -148,6 +148,11 @@ didn't run. In a CI job the runner is thrown away, so persist `$GHOSTGRANT_HOME`
 runs (a cache or an artifact) or every run looks like a fresh start with
 no records; feed tokens from the CI secret store on stdin, and use Node 22.18+.
 
+With Cronsole, import the gallery's `ghost-grant-recheck` (daily `check --live`, tokens from
+named environment variables set as task secrets) and `ghost-grant-report` (weekly
+`report <agent> --json` to a file) templates instead; the README's "Schedule it with
+Cronsole" section links them.
+
 ## Reading the output
 
 `check` prints one line per credential (`provider  type  prefix  status (note)`) and an

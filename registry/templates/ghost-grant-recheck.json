@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ghost-grant-recheck",
+  "name": "GhostGrant: Daily Credential Re-check",
+  "description": "Runs `ghostgrant check --live` once a day, so every retired agent's credentials are asked again at 24h, 7d, 30d and 90d after decommission. The tokens come from the environment variables you name, piped on stdin: in Cronsole set each one as a task secret, elsewhere in the scheduler's environment. Each token goes once to its own provider's read-only introspection endpoint and is never written anywhere. The run exits 2 when a credential went from dead back to alive (a new ALERT) and 1 when the check didn't run, so notify on failure. Needs bash, Node 22.18 or newer, and a clone of ghost-grant with `npm install` and `npm run build` run in it.",
+  "runtime": "bash",
+  "os": "cross-platform",
+  "category": "monitoring",
+  "tags": [
+    "ghost-grant",
+    "credentials",
+    "decommission",
+    "nhi",
+    "revocation"
+  ],
+  "icon": "ShieldCheck",
+  "trigger": {
+    "kind": "schedule",
+    "cron": "30 6 * * *"
+  },
+  "commandTemplate": "bash -c \"printenv {{tokenVars}} | GHOSTGRANT_HOME='{{homeDir}}' node '{{repoPath}}/dist/cli.js' check --live\"",
+  "parameters": [
+    {
+      "key": "repoPath",
+      "label": "ghost-grant clone",
+      "type": "path",
+      "required": true,
+      "help": "Absolute path to your clone of ai-automation-tools/ghost-grant, with `npm install` and `npm run build` run in it."
+    },
+    {
+      "key": "homeDir",
+      "label": "GhostGrant home",
+      "type": "path",
+      "required": true,
+      "help": "Absolute path to the GHOSTGRANT_HOME you ran `ghostgrant decommission` with (by default the .ghostgrant folder in your home folder). Every run must see the same one, or it finds no records."
+    },
+    {
+      "key": "tokenVars",
+      "label": "Token variables",
+      "type": "string",
+      "required": true,
+      "help": "The names (not the values) of the environment variables holding the retired agent's tokens, separated by spaces, for example OLD_AGENT_GH_TOKEN OLD_AGENT_SLACK_TOKEN. Never leave it empty: printenv with no names prints every variable. A credential with no token reports unknown, never dead."
+    }
+  ],
+  "compatibleTargets": [
+    "cronsole-native",
+    "linux",
+    "macos"
+  ],
+  "execution": {
+    "timeoutSec": 300,
+    "retries": 0
+  },
+  "author": "ai-automation-tools",
+  "version": "0.1.0"
+}

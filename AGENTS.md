@@ -42,6 +42,14 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Wo
   for `site/demo-inventory.json`, which is `exportInventory` run on that record.
 - `schemas/agent-inventory.schema.json` is the suite's inventory schema, vendored. Never edit
   it; a new schema version is a new vendored copy and a roadmap item.
+- `registry/` is the Cronsole template catalog (Registry v1), written by
+  `node scripts/build-registry.ts`. Edit the templates in that script, never the output, and
+  bump a template's `version` when its command changes. `tests/registry.test.ts` and a CI step
+  fail when `registry/` is stale or a template runs anything but the built CLI's
+  `check --live` or `report --json`. `publish-registry.yml` mirrors it into the private
+  `ghost-grant-site` repo (deploy key `SITE_ORG_DEPLOY_KEY`, environment `registry-publish`)
+  and `registry-drift.yml` checks the hosted copy daily; `--published` is the one build
+  step that reaches the network, and it only reads.
 
 ## Verify
 
