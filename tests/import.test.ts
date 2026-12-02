@@ -138,6 +138,39 @@ test("no rule calls a usageKnown: false grant unused in an import", () => {
   }
 });
 
+test("windows end at the data's time: a re-run a month or four later gives the same findings", () => {
+  const shape = (r: typeof aws) => r.findings.map((f) => [f.id, f.severity, f.title, f.evidence, f.remediation]);
+  for (const dir of ["aws", "entra", "okta"]) {
+    const first = run(folder(dir));
+    for (const days of [30, 120]) {
+      const later = new Date(NOW.getTime() + days * 86_400_000);
+      assert.deepEqual(shape(analyze(folder(dir), { now: later })), shape(first), `${dir}, ${days} days later`);
+      const output = { name: "inventory.json", content: JSON.stringify(first.document) };
+      assert.deepEqual(shape(analyze(output, { now: later })), shape(first), `${dir} output, ${days} days later`);
+    }
+  }
+});
+
+test("the data's time: AWS's own timestamps, else exported-at.json, else the run's time, with a note", () => {
+  const dataTime = (r: typeof aws) => (r.document.x!["scope-drift-trimmer"] as { dataTime: string }).dataTime;
+  assert.equal(dataTime(aws), "2026-11-04T06:00:00.000Z", "the earliest analyzedAt or JobCompletionDate");
+  assert.match(aws.summary, /as of 2026-11-04T06:00:00\.000Z$/m);
+  assert.equal(dataTime(entra), "2026-11-05T00:00:00.000Z");
+  assert.doesNotMatch(entra.summary, /run's time/);
+
+  const unmarked = folder("entra").filter((f) => f.name !== "exported-at.json");
+  const later = analyze(unmarked, { now: new Date("2026-12-05T00:00:00Z") });
+  assert.equal(dataTime(later), "2026-12-05T00:00:00.000Z");
+  assert.match(later.summary, /Windows end at this run's time: no export file records when its data was taken/);
+  assert.notDeepEqual(later.findings.map((f) => f.evidence), entra.findings.map((f) => f.evidence), "without it, the window slides");
+
+  const marker = (exportedAt: unknown) => ({ name: "exported-at.json", content: JSON.stringify({ exportedAt }) });
+  assert.equal(dataTime(run([...unmarked, marker("2027-01-01T00:00:00Z")])), NOW.toISOString(), "never after the run");
+  assert.equal(dataTime(run([...folder("aws"), marker("2026-11-01T00:00:00Z")])), "2026-11-01T00:00:00.000Z", "the earliest one wins");
+  assert.throws(() => run([...unmarked, marker("last tuesday")]), /exported-at\.json: unreadable timestamp/);
+  assert.throws(() => run([...unmarked, marker(20261105)]), /exported-at\.json: not an AWS, Entra or Okta export/);
+});
+
 test("export files and inventories don't mix, and an unknown file is refused by name", () => {
   const mixed = [fixture("estate.inventory.json"), ...folder("entra")];
   assert.throws(() => run(mixed), (e) => e instanceof InventoryError && /estate\.inventory\.json: not an AWS, Entra or Okta export/.test(e.message));
@@ -159,6 +192,7 @@ test("Okta: service apps only, with ids the grant revoke can use", () => {
   assert.deepEqual(identity(okta, "user-provisioner").grants!.map((g) => g.permission), ["okta.users.manage", "okta.users.read", "okta.groups.manage"], "the revoked grant is skipped");
   assert.equal(grant(okta, "user-provisioner", "okta.users.manage").id, "oag1oktagrant0101");
   assert.deepEqual(okta.document.x!["scope-drift-trimmer"], {
+    dataTime: "2026-11-05T00:00:00.000Z",
     sources: {
       "okta:app/0oa1oktasvc00001": ["clients.json", "grants-0oa1oktasvc00001.json", "system-log.json"],
       "okta:app/0oa1oktasvc00002": ["clients.json", "grants-others.json", "system-log.json"],

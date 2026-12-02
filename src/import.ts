@@ -2,7 +2,7 @@
 // reads its shape; a file no adapter reads is refused by name.
 import { awsAdapter } from "./aws.ts";
 import { entraAdapter } from "./entra.ts";
-import { inventoryAdapter, InventoryError, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
+import { inventoryAdapter, InventoryError, isoTime, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
 import { oktaAdapter } from "./okta.ts";
 import { formatSchemaError, validateInventory } from "./schema.ts";
 import type { InputFile, Inventory } from "./types.ts";
@@ -16,17 +16,45 @@ export function exportAdapterFor(file: InputFile): Adapter | null {
   return inventoryAdapter.accepts(doc) ? null : (EXPORT_ADAPTERS.find((a) => a.accepts(doc)) ?? null);
 }
 
-/** Builds an inventory from export files. `asOf` is the window's end and the generatedAt. */
-export function importExports(files: InputFile[], asOf: Date): InputFile {
+/**
+ * The file the README's Entra ID and Okta export scripts write, `{"exportedAt": "<ISO time>"}`,
+ * because neither platform's responses record when they were taken.
+ */
+export const EXPORT_TIME_FILE = "exported-at.json";
+const exportedAt = (doc: unknown) => {
+  const v = typeof doc === "object" && doc !== null && !Array.isArray(doc) ? (doc as { exportedAt?: unknown }).exportedAt : undefined;
+  return typeof v === "string" && v !== "" ? v : null;
+};
+
+/**
+ * Builds an inventory from export files. Every window ends at the earliest time any file
+ * records for when its data was taken, and at `now` only when none records one (or a recorded
+ * one is later), so re-running on an export nobody refreshed gives the answer it gave on the day.
+ */
+export function importExports(files: InputFile[], now: Date): InputFile {
   const groups = new Map<Adapter, InputFile[]>();
+  const times: string[] = [];
   for (const file of files) {
+    const marked = exportedAt(readJson(file));
+    if (marked !== null) {
+      times.push(isoTime(marked, file.name)!);
+      continue;
+    }
     const adapter = exportAdapterFor(file);
     if (!adapter) {
       throw new InventoryError(`${file.name}: not an AWS, Entra or Okta export this tool reads; pass one inventory on its own, or export files only`);
     }
     groups.set(adapter, [...(groups.get(adapter) ?? []), file]);
   }
-  const ext: Required<SdtExtensions> = { sources: {}, awsRecommendations: {}, oktaReadOnly: {} };
+  for (const [adapter, group] of groups) times.push(...(adapter.dataTimes?.(group) ?? []));
+  const recorded = times.sort()[0];
+  const asOf = recorded && Date.parse(recorded) < now.getTime() ? new Date(recorded) : now;
+  const ext: SdtExtensions & Required<Pick<SdtExtensions, "sources" | "awsRecommendations" | "oktaReadOnly">> = {
+    ...(recorded ? { dataTime: asOf.toISOString() } : {}),
+    sources: {},
+    awsRecommendations: {},
+    oktaReadOnly: {},
+  };
   const doc: Inventory = {
     schemaVersion: "0.1",
     generatedAt: asOf.toISOString(),

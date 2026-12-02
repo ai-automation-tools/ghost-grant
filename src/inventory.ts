@@ -42,6 +42,11 @@ export function isoTime(v: unknown, file: string): string | null {
 
 /** What this tool keeps under the document's x["scope-drift-trimmer"]. */
 export interface SdtExtensions {
+  /**
+   * When the data was taken, which ends every observation window. generatedAt stays the time
+   * the document was written, so a re-run on this tool's own output keeps the same windows.
+   */
+  dataTime?: string;
   /** The export files each identity was read from, for evidence. */
   sources?: Record<string, string[]>;
   /** IAM Access Analyzer's recommended policy steps, per identity id. */
@@ -65,6 +70,8 @@ export interface Adapter {
   parse(files: InputFile[], asOf?: Date): Identity[];
   /** Data for x["scope-drift-trimmer"] that has no place in the schema. */
   extensions?(files: InputFile[], asOf?: Date): SdtExtensions;
+  /** The times the export itself records for when its data was taken, as ISO 8601 UTC. */
+  dataTimes?(files: InputFile[]): string[];
 }
 
 /** Reads inventory documents another suite tool wrote; identities pass through unchanged. */

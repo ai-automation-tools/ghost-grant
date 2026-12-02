@@ -158,6 +158,13 @@ export const awsAdapter: Adapter = {
   name: "aws",
   accepts: (doc) => docs(doc) !== null,
   parse: (files) => read(files).map(toIdentity),
+  // The analyzer judged each finding at analyzedAt; a last-accessed report covers use up to
+  // JobCompletionDate.
+  dataTimes: (files) =>
+    files.flatMap((f) => (docs(readJson(f)) ?? []).map((o) => {
+      const k = kindOf(o);
+      return isoTime(k === "finding" ? o.analyzedAt : k === "lastAccessed" ? o.JobCompletionDate : null, f.name);
+    })).filter((t): t is string => t !== null),
   extensions(files): SdtExtensions {
     const roles = read(files);
     const recs = roles.filter((r) => r.recommendations.length);

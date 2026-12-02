@@ -44,9 +44,8 @@ type Template = {
   version: string;
 };
 
-// Only an inventory another suite tool writes, not a platform export: an export's windows end at the
-// run's own time, so re-running on a folder nobody refreshed would slide the window past the data
-// and call grants unused that nobody watched. That template waits for sdt to know an export's age.
+// Only an inventory another suite tool writes for now; the export-folder template is its own
+// roadmap item. Windows end at the data's time (x["scope-drift-trimmer"].dataTime), not the run's.
 export const TEMPLATES: Template[] = [
   {
     schemaVersion: "1.0",
@@ -57,8 +56,8 @@ export const TEMPLATES: Template[] = [
       + "and writes it back with scope-drift-trimmer findings: dormant privileged identities, unused grants, narrower "
       + "permissions, and write or admin grants whose use the platform doesn't record. Fails the run when a finding is "
       + "at or above the chosen severity, so the failure alert is the prompt to review. Every finding carries a draft "
-      + "remediation for a human to review and run; nothing is applied. Usage windows end at the inventory's own "
-      + "generatedAt, so the output file must not be the inventory: sdt stamps its output with the run's time. Reads one file, writes one, makes no "
+      + "remediation for a human to review and run; nothing is applied. Usage windows end when the inventory's "
+      + "data was taken, not when the run starts, so a day the other tool skips gives the same answer. Reads one file, writes one, makes no "
       + "network call and holds no credential. Needs Node 22.18 or newer and a clone of scope-drift-trimmer with "
       + "`npm install` and `npm run build` run in it.",
     runtime: "node",
@@ -76,11 +75,11 @@ export const TEMPLATES: Template[] = [
       },
       {
         key: "inventoryFile", label: "Inventory file", type: "path", required: true,
-        help: "The agent inventory (schema v0.1) another suite tool writes. Not a platform export: point sdt at an export the day you take it.",
+        help: "The agent inventory (schema v0.1) another suite tool writes.",
       },
       {
         key: "outputFile", label: "Output file", type: "path", required: true,
-        help: "Where the inventory with findings goes, overwritten each run. Not the inventory file itself: the output is stamped with the run's time, so analyzing it again would end every window after the data stops.",
+        help: "Where the inventory with findings goes, overwritten each run. Not the inventory file itself, which the other tool owns.",
       },
       {
         key: "failOn", label: "Fail at severity", type: "select", default: "critical", options: [...SEVERITIES], required: true,
@@ -90,7 +89,7 @@ export const TEMPLATES: Template[] = [
     compatibleTargets: ["windows", "cronsole-native", "linux", "macos"],
     execution: { timeoutSec: 120, retries: 0 },
     author: "ai-automation-tools",
-    version: "0.1.0",
+    version: "0.1.1",
   },
 ];
 

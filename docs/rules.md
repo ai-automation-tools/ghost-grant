@@ -27,6 +27,18 @@ Every finding's evidence starts with the source files and states the window. Eve
 `remediation` starts with
 `DRAFT. A human reviews and runs this. Validate against the target environment first.`
 
+## When a window ends
+
+Every window ends at the time the data was taken, never at the time of the run. That is the
+earliest time any input file records for it: an AWS finding's `analyzedAt`, a last-accessed
+report's `JobCompletionDate`, the `exportedAt` in the `exported-at.json` file the README's Entra
+ID and Okta scripts write (neither platform's responses carry a time), or an inventory's
+`generatedAt`. It is never later than the run. The output's `generatedAt` is when it was written,
+and the data's time stays in `x["scope-drift-trimmer"].dataTime`, so analyzing the output again,
+or an export folder nobody refreshed, a month later gives the same findings. An export with none
+of these times ends its windows at the run's time, and the summary says so. A use recorded after
+the window's end still counts as use.
+
 ## The rules
 
 | Rule | Fires when | Severity | Draft |

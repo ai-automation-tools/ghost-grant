@@ -68,7 +68,9 @@ test("Download inventory is a schema-valid v0.1 document", () => {
   const doc = JSON.parse(downloadText(view));
   assert.equal(validateInventory(doc), null);
   assert.equal(doc.producer.name, "scope-drift-trimmer");
-  assert.deepEqual(doc.x, JSON.parse(SAMPLE.content).x);
+  const { "scope-drift-trimmer": mine, ...others } = doc.x;
+  assert.deepEqual(others, JSON.parse(SAMPLE.content).x ?? {});
+  assert.equal(mine.dataTime, new Date(JSON.parse(SAMPLE.content).generatedAt).toISOString());
 });
 
 test("a visitor's own file is analyzed, and a bad one is refused", () => {

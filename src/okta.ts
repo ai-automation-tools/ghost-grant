@@ -70,7 +70,8 @@ function read(files: InputFile[], asOf: Date) {
   const events = all
     .filter((i) => i.kind === "event")
     .map((i) => ({ ...i, at: isoTime(i.o.published, i.file)! }))
-    .filter((e) => Date.parse(e.at) >= since && Date.parse(e.at) <= asOf.getTime());
+    // An event after asOf (the data time is the earliest any export file records) is still use.
+    .filter((e) => Date.parse(e.at) >= since);
   // Client-credentials apps only: other OAuth apps act for people, and people are out of scope.
   const clients = all.filter((i) => i.kind === "client" && i.o.application_type === "service");
 

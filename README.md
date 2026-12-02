@@ -98,7 +98,7 @@ most severe first, and writes the same document back with `scope-drift-trimmer/*
 added; the other tool's identities, findings and `x` data come through unchanged.
 
 ```text
-sdt 0.0.0: estate.inventory.json, 8 identities, 15 grants, as of 2026-11-01T00:00:00Z
+sdt 0.0.0: estate.inventory.json, 8 identities, 15 grants, as of 2026-11-01T00:00:00.000Z
 Findings: 1 critical, 3 high, 2 medium, 0 low, 4 info
   CRITICAL  legacy-invoice-sync: Dormant privileged identity with no owner: legacy-invoice-sync has not been used in 90 days and holds Mail.ReadWrite, Mail.Send
   ...
@@ -112,7 +112,7 @@ sdt analyze tests/fixtures/entra
 ```
 
 ```text
-sdt 0.0.0: app-role-assignments.json, oauth2-permission-grants.json, service-principals.json, sign-in-activity.json, 4 identities, 7 grants, as of 2026-11-15T05:31:26.410Z
+sdt 0.0.0: app-role-assignments.json, exported-at.json, oauth2-permission-grants.json, service-principals.json, sign-in-activity.json, 4 identities, 7 grants, as of 2026-11-05T00:00:00.000Z
 Findings: 1 critical, 1 high, 0 medium, 0 low, 2 info
   CRITICAL  legacy-invoice-sync: Dormant privileged identity with no owner: legacy-invoice-sync has not been used in 90 days and holds Mail.ReadWrite, Mail.Send
   HIGH      reporting-dashboard: Dormant privileged identity: reporting-dashboard has not been used in 90 days and holds Files.ReadWrite.All
@@ -127,7 +127,7 @@ sign-in report at all, which is not the same as never signing in.
 The fictional Okta export in `tests/fixtures/okta/` gives:
 
 ```text
-sdt 0.0.0: clients.json, grants-0oa1oktasvc00001.json, grants-others.json, system-log.json, 4 identities, 8 grants, as of 2026-11-22T05:41:13.272Z
+sdt 0.0.0: clients.json, exported-at.json, grants-0oa1oktasvc00001.json, grants-others.json, system-log.json, 4 identities, 8 grants, as of 2026-11-05T00:00:00.000Z
 Findings: 0 critical, 2 high, 1 medium, 0 low, 1 info
   HIGH      user-provisioner: Unused grant: user-provisioner holds okta.groups.manage on okta:org, not used in 90 days
   HIGH      stale-offboarding-bot: Dormant privileged identity: stale-offboarding-bot has not been used in 90 days and holds okta.users.manage
@@ -159,8 +159,11 @@ sdt --help
 
 In a built clone, `node dist/src/cli.js` does the same without installing.
 Pass either one inventory or any number of export files, not both. Exports are imported into
-a schema v0.1 inventory first, with the run's own time as the end of every window, so analyze
-an export the day you take it.
+a schema v0.1 inventory first. Every window ends when the data was taken, not when `sdt` runs:
+AWS responses record that time, and the Entra ID and Okta scripts below save it in
+`exported-at.json`. The output keeps it in `x["scope-drift-trimmer"].dataTime`, so re-running on
+an old export or on `sdt`'s own output gives the same findings. An export without such a time
+ends its windows at the run's time, and the summary says so.
 
 Exit codes: `0` ran clean, `1` the `--fail-on` threshold was reached, `2` bad usage, an input
 that isn't a valid [schema v0.1](schemas/agent-inventory.schema.json) inventory (the message
@@ -217,6 +220,8 @@ and nothing is called unused. In PowerShell 7:
 ```powershell
 Connect-MgGraph -Scopes Directory.Read.All, AuditLog.Read.All -NoWelcome
 New-Item -ItemType Directory -Force entra-export | Out-Null
+@{ exportedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } | ConvertTo-Json |
+  Set-Content -Path entra-export/exported-at.json -Encoding utf8
 function Save-Graph([string]$Uri, [string]$Name) {
   $n = 0
   while ($Uri) {
@@ -264,6 +269,7 @@ $apps = Get-ChildItem okta-export/clients-*.json | ForEach-Object { Get-Content 
 foreach ($a in $apps) { Save-Okta "$okta/api/v1/apps/$($a.client_id)/grants" "grants-$($a.client_id)" }
 $until = (Get-Date).ToUniversalTime()
 $range = "since=$($until.AddDays(-90).ToString('yyyy-MM-ddTHH:mm:ssZ'))&until=$($until.ToString('yyyy-MM-ddTHH:mm:ssZ'))"
+@{ exportedAt = $until.ToString('yyyy-MM-ddTHH:mm:ssZ') } | ConvertTo-Json | Set-Content -Path okta-export/exported-at.json -Encoding utf8
 $filter = [uri]::EscapeDataString((($apps | ForEach-Object { "actor.id eq `"$($_.client_id)`"" }) -join ' or '))
 Save-Okta "$okta/api/v1/logs?$range&limit=1000&filter=$filter" system-log
 sdt analyze okta-export --out inventory.json
@@ -306,10 +312,9 @@ no network call.
 | [**Inventory Access Review**](https://cronsole.ai-automation-tools.dev/#/t/scope-drift-trimmer-inventory-review) | `sdt analyze` on the inventory, writing it with findings to a separate file. The run fails when a finding is at or above the severity you pick (`critical` by default). | daily |
 
 [As a pack](https://cronsole.ai-automation-tools.dev/#/collection/scope-drift-trimmer). The output
-can't be the inventory file: `sdt` stamps its output with the run's time, so analyzing it again would
-end every window after the data stops. For the same reason there is no template for an export folder
-yet: an export's windows end when `sdt` runs, and a scheduled run on a folder nobody refreshed would
-call grants unused after the data stopped. The catalog is built by
+goes to its own file, because the inventory belongs to the tool that writes it. Windows end at the
+inventory's data time, so a day the other tool skips gives the same answer, not a slid window. A
+template for an export folder is on the [roadmap](docs/ROADMAP.md). The catalog is built by
 `node scripts/build-registry.ts` into [`registry/`](registry/) and published to
 `https://scope-drift-trimmer.ai-automation-tools.dev/registry/`, where the gallery reads it. Until
 the first publish, the gallery links don't open the template yet.

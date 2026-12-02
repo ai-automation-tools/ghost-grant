@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { analyze, failsAt } from "../src/engine.ts";
 import { awsAdapter } from "../src/aws.ts";
 import { entraAdapter } from "../src/entra.ts";
+import { EXPORT_TIME_FILE } from "../src/import.ts";
 import { oktaAdapter } from "../src/okta.ts";
 import { inventoryAdapter, InventoryError, type Adapter } from "../src/inventory.ts";
 import { validateInventory } from "../src/schema.ts";
@@ -11,7 +12,8 @@ import { VERSION } from "../src/version.ts";
 import { fixture } from "./helpers.ts";
 
 // The shared adapter contract: every adapter, on its committed fictional fixtures.
-const folder = (dir: string) => readdirSync(new URL(`./fixtures/${dir}/`, import.meta.url)).map((n) => `${dir}/${n}`);
+// exported-at.json belongs to no adapter: src/import.ts reads it.
+const folder = (dir: string) => readdirSync(new URL(`./fixtures/${dir}/`, import.meta.url)).filter((n) => n !== EXPORT_TIME_FILE).map((n) => `${dir}/${n}`);
 const ADAPTERS: [Adapter, string[]][] = [
   [inventoryAdapter, ["estate.inventory.json"]],
   [awsAdapter, folder("aws")],
@@ -37,12 +39,34 @@ test("another producer's identities, findings and x keys round-trip unchanged", 
   const { document } = analyze(fixture("estate.inventory.json"), { now: new Date("2026-11-05T00:00:00Z") });
   assert.equal(validateInventory(document), null);
   assert.deepEqual(document.identities, input.identities);
-  assert.deepEqual(document.x, input.x);
+  const { "scope-drift-trimmer": mine, ...others } = document.x!;
+  assert.deepEqual(others, input.x, "other producers' x keys are unchanged");
+  assert.deepEqual(mine, { dataTime: "2026-11-01T00:00:00.000Z" }, "the input's generatedAt is the data's time");
   assert.deepEqual(document.findings!.filter((f) => !f.ruleId.startsWith("scope-drift-trimmer/")), input.findings);
   const added = document.findings!.slice(input.findings.length);
   assert.ok(added.length > 0 && added.every((f) => f.ruleId.startsWith("scope-drift-trimmer/")), "adds only its own findings");
   assert.deepEqual(document.producer, { name: "scope-drift-trimmer", version: VERSION });
   assert.equal(document.generatedAt, "2026-11-05T00:00:00.000Z");
+});
+
+test("re-running on its own output a month later keeps the data's time and the findings", () => {
+  const first = analyze(fixture("estate.inventory.json"), { now: new Date("2026-11-05T00:00:00Z") });
+  const again = analyze({ name: "estate.inventory.json", content: JSON.stringify(first.document) }, { now: new Date("2026-12-05T00:00:00Z") });
+  assert.equal(again.document.generatedAt, "2026-12-05T00:00:00.000Z", "generatedAt is the write");
+  assert.equal((again.document.x!["scope-drift-trimmer"] as { dataTime: string }).dataTime, "2026-11-01T00:00:00.000Z");
+  const shape = (fs: typeof first.findings) => fs.map((f) => [f.id, f.severity, f.title, f.evidence, f.remediation]);
+  assert.deepEqual(shape(again.findings), shape(first.findings));
+  assert.match(again.summary, /as of 2026-11-01T00:00:00\.000Z/);
+});
+
+test("windows never end after the run: a data time later than now is clamped", () => {
+  const doc = JSON.parse(fixture("estate.inventory.json").content);
+  const { document } = analyze({ name: "future.json", content: JSON.stringify({ ...doc, generatedAt: "2027-01-01T00:00:00Z" }) }, { now: new Date("2026-11-05T00:00:00Z") });
+  assert.equal((document.x!["scope-drift-trimmer"] as { dataTime: string }).dataTime, "2026-11-05T00:00:00.000Z");
+  const blank = analyze({ name: "blank.json", content: JSON.stringify({ ...doc, x: { "scope-drift-trimmer": { dataTime: "" } } }) }, { now: new Date("2026-11-05T00:00:00Z") });
+  assert.equal((blank.document.x!["scope-drift-trimmer"] as { dataTime: string }).dataTime, "2026-11-01T00:00:00.000Z", "an empty one falls back to generatedAt");
+  const bad = { name: "bad.json", content: JSON.stringify({ ...doc, x: { "scope-drift-trimmer": { dataTime: "soon" } } }) };
+  assert.throws(() => analyze(bad), (e) => e instanceof InventoryError && /bad\.json: unreadable timestamp/.test(e.message));
 });
 
 test("re-running on its own output replaces its findings and keeps a reviewer's status", () => {
