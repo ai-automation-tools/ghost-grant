@@ -156,6 +156,22 @@ apart, so a canned answer never counts as a real check.
 A credential that stays alive after its flip alerts once, so the next run is back to `0`.
 Any non-zero exit is worth a notification: `2` is a flip, `1` means the check didn't run.
 
+### Schedule it with Cronsole
+
+Both schedules are templates in the [Cronsole](https://cronsole.ai-automation-tools.dev/)
+gallery. Each runs the built CLI in your clone through `bash`, with `GHOSTGRANT_HOME` set to
+the folder you decommissioned into.
+
+| Template | Runs | When |
+|:---|:---|:---|
+| [**Daily Credential Re-check**](https://cronsole.ai-automation-tools.dev/#/t/ghost-grant-recheck) | `printenv <token variables> \| ghostgrant check --live`: the tokens come from environment variables you name (task secrets in Cronsole) and are piped on stdin, never written down. The run fails with `2` on a new `ALERT` and `1` when the check didn't run. | daily |
+| [**Weekly Report**](https://cronsole.ai-automation-tools.dev/#/t/ghost-grant-report) | `ghostgrant report <agent> --json > <file>`, from the local records only: no provider call, no token. | weekly |
+
+[Both as a pack](https://cronsole.ai-automation-tools.dev/#/collection/ghost-grant). The catalog
+is built by `node scripts/build-registry.ts` into [`registry/`](registry/) and published to
+`https://ghost-grant.ai-automation-tools.dev/registry/`, where the gallery reads it. Until the
+first publish, the gallery links don't open the templates yet.
+
 ## 📄 Reports
 
 `ghostgrant report <agent>` prints every live check for one agent: each credential, each
@@ -204,10 +220,11 @@ carries each credential's last dead answer as `lastVerifiedDeadAt`, and a critic
 | [**📝 examples/**](examples/manifest.yaml) | A sample manifest for a fictional agent, used in the quick start. |
 | [**🧩 schemas/**](schemas/agent-inventory.schema.json) | The Agent Security Suite inventory schema v0.1, vendored unedited. Import and export validate against it. |
 | [**🖥️ site/**](site/app.ts) | The static demo page: a bundled report for a fictional agent, rendered with the `Report` type from `src/`. |
+| [**⏱️ registry/**](registry/index.json) | The Cronsole template catalog, written by `node scripts/build-registry.ts` (`--check` fails when it's stale). Don't edit it by hand. |
 | [**🤖 skills/**](skills/ghost-grant/SKILL.md) | An agent skill that teaches Claude Code, Codex and other coding agents to install and run GhostGrant and read its output. Copy `skills/ghost-grant/` into your agent's skills folder. |
 | [**🧪 tests/**](tests/cli.test.ts) | Tests for `node --test`, run straight from TypeScript. |
 | [**🔒 SECURITY.md**](SECURITY.md) | How to report a vulnerability, and why every token-shaped fixture here is fake. |
-| [**⚙️ .github/workflows/**](.github/workflows/ci.yml) | CI: `npm ci`, lint, test and build on every push to `main` and every PR. `pages.yml` deploys the demo page on every push to `main`. |
+| [**⚙️ .github/workflows/**](.github/workflows/ci.yml) | CI: `npm ci`, lint, test and build on every push to `main` and every PR. `pages.yml` deploys the demo page on every push to `main`. `publish-registry.yml` mirrors `registry/` into the homepage repo when it changes on `main`, and `registry-drift.yml` checks the hosted copy daily. |
 | [**🤖 AGENTS.md**](AGENTS.md) | Standing orders for the agent that works the roadmap each week. Claude Code reads it directly too. |
 
 ## 🔗 Related repositories
