@@ -1,35 +1,15 @@
 {
-  "name": "ghostgrant",
-  "version": "0.0.0",
-  "description": "Checks that every credential a retired AI agent held has actually stopped working, and keeps checking.",
-  "type": "module",
+  "name": "nhi-toolkit",
+  "private": true,
+  "description": "Non-human identity tools for AI agents, bots and service accounts: trim what they were granted to what they use, and prove a retired one's credentials are dead.",
   "license": "MIT",
-  "author": "Mike Schecht",
-  "bin": {
-    "ghostgrant": "dist/cli.js"
-  },
-  "files": [
-    "dist",
-    "schemas"
+  "workspaces": [
+    "tools/*"
   ],
-  "engines": {
-    "node": ">=22.18"
-  },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && npm run build:site",
-    "test": "node --test",
-    "lint": "eslint . && tsc --noEmit",
-    "build:site": "tsc -p site/tsconfig.json && node -e \"for (const f of ['index.html', 'demo-report.json', 'demo-inventory.json', 'favicon.svg']) require('fs').cpSync('site/' + f, '_site/site/' + f)\""
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/node": "^22.20.7",
-    "eslint": "^10.15.0",
-    "typescript": "~6.0",
-    "typescript-eslint": "^8.74.0"
-  },
-  "dependencies": {
-    "yaml": "^2.9.1"
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
+    "lint": "npm run lint --workspaces"
   },
   "overrides": {
     "minimatch": "^11.0.1"

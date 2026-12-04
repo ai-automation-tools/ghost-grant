@@ -1,6 +1,8 @@
 name: Pages
 
-# Publishes the static demo in site/ to https://ghost-grant-demo.ai-automation-tools.dev/.
+# Publishes every tool's static demo on each push to main: tools/<tool>/ is served at /<tool>/, and
+# site/index.html at / links to each one. Demo pages use relative paths only, so they work under a
+# sub-path. Scope Drift Trimmer's page gets the commit it was built from in <meta name="build">.
 on:
   push:
     branches:
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build the demo
+    name: Build the demos
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,12 +34,24 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: npm run build:site
+        run: |
+          npm run build:site -w tools/ghost-grant
+          npm run build -w tools/scope-drift-trimmer
 
-      - name: Upload the page
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          mkdir -p _pages
+          cp site/index.html site/favicon.svg _pages/
+          cp -r tools/ghost-grant/_site/site _pages/ghost-grant
+          cp -r tools/scope-drift-trimmer/_site _pages/scope-drift-trimmer
+          sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/scope-drift-trimmer/index.html
+          grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _pages/scope-drift-trimmer/index.html
+
+      - name: Upload the site
         uses: actions/upload-pages-artifact@v5
         with:
-          path: _site/site
+          path: _pages
 
   deploy:
     name: Deploy to GitHub Pages

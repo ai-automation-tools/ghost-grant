@@ -1,0 +1,62 @@
+{
+  "registryVersion": "1.0",
+  "templates": [
+    {
+      "id": "ghost-grant-recheck",
+      "name": "GhostGrant: Daily Credential Re-check",
+      "description": "Runs `ghostgrant check --live` once a day, so every retired agent's credentials are asked again at 24h, 7d, 30d and 90d after decommission. The tokens come from the environment variables you name, piped on stdin: in Cronsole set each one as a task secret, elsewhere in the scheduler's environment. Each token goes once to its own provider's read-only introspection endpoint and is never written anywhere. The run exits 2 when a credential went from dead back to alive (a new ALERT) and 1 when the check didn't run, so notify on failure. Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
+      "category": "monitoring",
+      "tags": [
+        "ghost-grant",
+        "credentials",
+        "decommission",
+        "nhi",
+        "revocation"
+      ],
+      "runtime": "bash",
+      "os": "cross-platform",
+      "compatibleTargets": [
+        "cronsole-native",
+        "linux",
+        "macos"
+      ],
+      "path": "templates/ghost-grant-recheck.json",
+      "sha256": "fcfa93f05f04b60b12d388264a2c3214eda6f2573cf1e574ce767a8449a29561"
+    },
+    {
+      "id": "ghost-grant-report",
+      "name": "GhostGrant: Weekly Report",
+      "description": "Writes `ghostgrant report <agent> --json` to a file once a week: every live check of one retired agent's credentials, each window's answer, any dead-to-alive flip, and the verdict (clean, dead-so-far, unknown, alive, flipped or not-checked). It reads the local records only: no provider call, no token. The report says what was checked and what each provider answered; it isn't signed and isn't compliance evidence. Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
+      "category": "monitoring",
+      "tags": [
+        "ghost-grant",
+        "credentials",
+        "decommission",
+        "nhi",
+        "report"
+      ],
+      "runtime": "bash",
+      "os": "cross-platform",
+      "compatibleTargets": [
+        "cronsole-native",
+        "linux",
+        "macos"
+      ],
+      "path": "templates/ghost-grant-report.json",
+      "sha256": "29263093c984c3fb41eb8748d836566364bd374aae45bee677fbd7c0b17032c8"
+    }
+  ],
+  "packs": [
+    {
+      "id": "ghost-grant",
+      "name": "GhostGrant: Retired Agent Credentials",
+      "description": "Re-checks a retired agent's credentials daily against each provider, alerting on a dead-to-alive flip, and writes a weekly JSON report.",
+      "templateIds": [
+        "ghost-grant-recheck",
+        "ghost-grant-report"
+      ],
+      "path": "packs/ghost-grant.json",
+      "sha256": "01b6836a984676d8d377e53c7dbbad5fd317827efebf4e75acc32ea002b93a4d"
+    }
+  ]
+}
