@@ -8,6 +8,7 @@
 
 ## 2026-12-04
 
+- *Phase 2* One suite homepage, `nhi-toolkit.ai-automation-tools.dev`, replaces the two tool homepages, which forward to it. One Cronsole catalog there: `publish-registry.yml` merges both tools' `registry/`, and each tool's drift check compares only its own entries.
 - *Phase 2* Repo renamed `nhi-toolkit`; demos live at `nhi-toolkit-demo.ai-automation-tools.dev` with HTTPS; both tool homepages point here; `scope-drift-trimmer` archived. *Phase 3* Routines, landing page, apex, org docs, favicons and agent-skills follow the move.
 - *Phase 1* Folded Scope Drift Trimmer into this repo with its history, as `tools/scope-drift-trimmer/`,
   and moved GhostGrant to `tools/ghost-grant/`. npm workspaces with one lockfile; one CI over both
