@@ -32,7 +32,7 @@ A Cronsole template catalog (`registry/`, written by `node scripts/build-registr
 `sdt analyze` on a suite inventory as a scheduled run. Edit the templates in the script, never
 the output; `npm test` and a CI step fail when `registry/` is stale or a template runs anything
 but the built CLI's `analyze` with `--out`/`--fail-on` parameters. `publish-registry.yml`
-mirrors it into the private `scope-drift-trimmer-site` repo and `registry-drift.yml` checks the
+mirrors it, merged with the suite's other catalogs, into the private `nhi-toolkit-site` repo and `registry-drift.yml` checks the
 hosted copy daily. `build-registry.ts --published` is the one build tool that reaches the
 network; the CLI and the demo still never do.
 

@@ -1,17 +1,19 @@
-# Publish GhostGrant's Cronsole template catalog in tools/ghost-grant/registry/ to the homepage host,
-# https://ghost-grant.ai-automation-tools.dev/registry/, on the merge that changes it.
+# Publish the suite's Cronsole catalog, every tools/<tool>/registry/ merged into one, to the suite
+# homepage host, https://nhi-toolkit.ai-automation-tools.dev/registry/, on the merge that changes any of them.
 #
-# The homepage is the private ai-automation-tools/ghost-grant-site repo, served by GitHub Pages (which
-# sends Access-Control-Allow-Origin: *, as the Cronsole gallery needs). The catalog is built here, next
-# to the CLI it runs, and mirrored there: the same arrangement as scope-drift-trimmer's
-# publish-registry.yml. registry-drift.yml is the backstop that catches this job failing quietly.
+# The homepage is the private ai-automation-tools/nhi-toolkit-site repo, served by GitHub Pages (which sends
+# Access-Control-Allow-Origin: *, as the Cronsole gallery needs). Each tool builds its own catalog next to
+# the CLI it runs (scripts/build-registry.ts); this job copies every tool's templates and packs into one
+# registry/ and writes one index.json listing them all. Template and pack files are copied byte for byte,
+# so their sha256s carry over. registry-drift.yml is the backstop: each tool's --published compares only
+# its own entries in the merged index.
 name: Publish registry
 
 on:
   push:
     branches: [main]
     paths:
-      - 'tools/ghost-grant/registry/**'
+      - 'tools/*/registry/**'
       - '.github/workflows/publish-registry.yml'
   workflow_dispatch:
 
@@ -29,7 +31,7 @@ permissions:
 
 jobs:
   publish:
-    name: Mirror registry/ to ghost-grant-site
+    name: Mirror the merged catalog to nhi-toolkit-site
     if: github.repository_owner == 'ai-automation-tools' && github.ref == 'refs/heads/main'
     environment: registry-publish
     runs-on: ubuntu-latest
@@ -45,10 +47,16 @@ jobs:
         with:
           node-version: 22
 
-      # Never publish a catalog the builder wouldn't write. The builder has no dependencies to install.
-      - name: registry/ is current
-        working-directory: source/tools/ghost-grant
-        run: node scripts/build-registry.ts --check
+      # Never publish a catalog its builder wouldn't write. The builders have no dependencies to install.
+      - name: Every tool's registry/ is current
+        working-directory: source
+        run: |
+          set -euo pipefail
+          for b in tools/*/scripts/build-registry.ts; do
+            echo "::group::${b%/scripts/*}"
+            (cd "${b%/scripts/*}" && node scripts/build-registry.ts --check)
+            echo "::endgroup::"
+          done
 
       # A missing key fails here, by name, not at the push as an opaque permission denial.
       - name: Require the deploy key
@@ -56,43 +64,62 @@ jobs:
           DEPLOY_KEY: ${{ secrets.SITE_ORG_DEPLOY_KEY }}
         run: |
           if [ -z "$DEPLOY_KEY" ]; then
-            echo "::error::SITE_ORG_DEPLOY_KEY is not set, so the catalog was NOT published. Add a deploy key with write access to ai-automation-tools/ghost-grant-site as the secret SITE_ORG_DEPLOY_KEY of this repo's registry-publish environment, limited to the main branch."
+            echo "::error::SITE_ORG_DEPLOY_KEY is not set, so the catalog was NOT published. Add a deploy key with write access to ai-automation-tools/nhi-toolkit-site as the secret SITE_ORG_DEPLOY_KEY of this repo's registry-publish environment, limited to the main branch."
             exit 1
           fi
 
       - name: Checkout the site repo (publish target)
         uses: actions/checkout@v7
         with:
-          repository: ai-automation-tools/ghost-grant-site
+          repository: ai-automation-tools/nhi-toolkit-site
           ssh-key: ${{ secrets.SITE_ORG_DEPLOY_KEY }}
           path: target
 
-      # CNAME decides which host serves the catalog. The index's sha256 is over exact bytes, so the JSON
+      # CNAME decides which host serves the catalog. The index's sha256s are over exact bytes, so the JSON
       # must stay LF in the target too.
       - name: Check the target's domain and line-ending pin
         working-directory: target
         run: |
           set -euo pipefail
-          if [ "$(tr -d '[:space:]' < CNAME 2>/dev/null)" != 'ghost-grant.ai-automation-tools.dev' ]; then
-            echo "::error::The CNAME in ghost-grant-site is missing or names another host: the catalog would not be served at the documented address."
+          if [ "$(tr -d '[:space:]' < CNAME 2>/dev/null)" != 'nhi-toolkit.ai-automation-tools.dev' ]; then
+            echo "::error::The CNAME in nhi-toolkit-site is missing or names another host: the catalog would not be served at the documented address."
             exit 1
           fi
           echo "Custom domain: $(cat CNAME)"
           for f in registry/index.json registry/templates/x.json registry/packs/x.json; do
             eol=$(git check-attr eol -- "$f" | awk '{print $NF}')
             if [ "$eol" != "lf" ]; then
-              echo "::error::.gitattributes in ghost-grant-site does not pin $f to LF (eol: $eol). Add '*.json text eol=lf' there first."
+              echo "::error::.gitattributes in nhi-toolkit-site does not pin $f to LF (eol: $eol). Add '*.json text eol=lf' there first."
               exit 1
             fi
           done
 
       # Replace registry/ wholesale, so a removed template stops being served. Nothing else in the site
-      # repo is touched.
-      - name: Mirror registry/
+      # repo is touched. Two tools listing the same path is an error, never a silent overwrite.
+      - name: Merge every tool's registry/ into one
         run: |
           set -euo pipefail
           rm -rf target/registry
-          cp -r source/tools/ghost-grant/registry target/registry
+          node --input-type=module - <<'EOF'
+          import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+          const out = { registryVersion: "1.0", templates: [], packs: [] };
+          const seen = new Set();
+          for (const tool of readdirSync("source/tools").sort()) {
+            const dir = `source/tools/${tool}/registry`;
+            if (!existsSync(`${dir}/index.json`)) continue;
+            const index = JSON.parse(readFileSync(`${dir}/index.json`, "utf8"));
+            for (const kind of ["templates", "packs"]) for (const e of index[kind] ?? []) {
+              if (seen.has(e.path)) throw new Error(`${tool}: ${e.path} is already listed by another tool`);
+              seen.add(e.path);
+              mkdirSync(`target/registry/${kind}`, { recursive: true });
+              copyFileSync(`${dir}/${e.path}`, `target/registry/${e.path}`);
+              out[kind].push(e);
+            }
+            console.log(`${tool}: ${index.templates.length} template(s), ${(index.packs ?? []).length} pack(s)`);
+          }
+          if (!out.templates.length) throw new Error("no tool has a catalog: refusing to publish an empty one");
+          writeFileSync("target/registry/index.json", `${JSON.stringify(out, null, 2)}\n`);
+          EOF
 
       - name: Commit and push if changed
         working-directory: target
@@ -105,6 +132,6 @@ jobs:
             echo 'The site already serves this catalog: nothing to publish.'
             exit 0
           fi
-          git commit -q -m "Publish the Cronsole catalog (ghost-grant@${GITHUB_SHA:0:7})"
+          git commit -q -m "Publish the Cronsole catalog (nhi-toolkit@${GITHUB_SHA:0:7})"
           git push -q origin HEAD:main
           echo "Published. GitHub Pages rebuilds shortly: https://$(cat CNAME)/registry/index.json"

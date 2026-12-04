@@ -1,7 +1,8 @@
 name: Registry drift
 
-# Daily: is the Cronsole catalog the homepage serves (ghost-grant.ai-automation-tools.dev/registry/) the
-# one in tools/ghost-grant/registry/ on main (and the same for scope-drift-trimmer), with the CORS header the Cronsole gallery needs? A publish that failed or
+# Daily: is the Cronsole catalog the suite homepage serves (nhi-toolkit.ai-automation-tools.dev/registry/,
+# every tool's catalog merged) the one in each tools/<tool>/registry/ on main, each tool checking only its
+# own entries, with the CORS header the Cronsole gallery needs? A publish that failed or
 # never ran leaves registry/ correct and the public copy stale, and nothing inside the repo can see that.
 # A failure here means run the Publish registry workflow (and check its deploy key). Copied from
 # scope-drift-trimmer's: `node scripts/build-registry.ts --published` only reads.

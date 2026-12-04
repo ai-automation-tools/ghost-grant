@@ -1,5 +1,6 @@
 // Builds the Cronsole template catalog (Registry v1) into registry/. publish-registry.yml mirrors it
-// into the private scope-drift-trimmer-site repo, which serves it at HOSTED, where the Cronsole
+// into the private nhi-toolkit-site repo, merged with the suite's other catalogs, which serves it at
+// HOSTED, where the Cronsole
 // gallery (https://cronsole.ai-automation-tools.dev/) reads it. Modelled on edge-spectrum's
 // site/scripts/build-registry.mjs.
 //
@@ -22,7 +23,7 @@ import { SEVERITIES } from "../src/engine.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = join(ROOT, "registry");
-export const HOSTED = "https://scope-drift-trimmer.ai-automation-tools.dev/registry/";
+export const HOSTED = "https://nhi-toolkit.ai-automation-tools.dev/registry/";
 export const GALLERY = "https://cronsole.ai-automation-tools.dev/";
 
 type Template = {
@@ -58,8 +59,8 @@ export const TEMPLATES: Template[] = [
       + "at or above the chosen severity, so the failure alert is the prompt to review. Every finding carries a draft "
       + "remediation for a human to review and run; nothing is applied. Usage windows end when the inventory's "
       + "data was taken, not when the run starts, so a day the other tool skips gives the same answer. Reads one file, writes one, makes no "
-      + "network call and holds no credential. Needs Node 22.18 or newer and a clone of scope-drift-trimmer with "
-      + "`npm install` and `npm run build` run in it.",
+      + "network call and holds no credential. Needs Node 22.18 or newer and a clone of nhi-toolkit with "
+      + "`npm install` and `npm run build` run at its root; the clone path is its tools/scope-drift-trimmer folder.",
     runtime: "node",
     os: "cross-platform",
     category: "monitoring",
@@ -70,8 +71,8 @@ export const TEMPLATES: Template[] = [
       'node "{{repoPath}}/dist/src/cli.js" analyze "{{inventoryFile}}" --out "{{outputFile}}" --fail-on "{{failOn}}"',
     parameters: [
       {
-        key: "repoPath", label: "scope-drift-trimmer clone", type: "path", required: true,
-        help: "Absolute path to your clone of ai-automation-tools/scope-drift-trimmer, with `npm install` and `npm run build` run in it.",
+        key: "repoPath", label: "Scope Drift Trimmer folder", type: "path", required: true,
+        help: "Absolute path to the tools/scope-drift-trimmer folder of your clone of ai-automation-tools/nhi-toolkit, with `npm install` and `npm run build` run at the clone's root.",
       },
       {
         key: "inventoryFile", label: "Inventory file", type: "path", required: true,
@@ -179,7 +180,9 @@ async function published(base: string): Promise<string[]> {
   const res = await fetch(`${base}index.json`);
   if (res.headers.get("access-control-allow-origin") !== "*") problems.push("index.json is served without Access-Control-Allow-Origin: *");
   let live = new Map<string, string>();
-  try { live = entries((await res.json()) as Index); } catch { problems.push(`index.json is not JSON (HTTP ${res.status}): not published?`); }
+  // The host serves the whole suite's catalog, merged; compare only this tool's own entries.
+  const mine = (p: string) => { const n = p.slice(p.lastIndexOf("/") + 1).replace(/\.json$/, ""); return n === "scope-drift-trimmer" || n.startsWith("scope-drift-trimmer-"); };
+  try { live = new Map([...entries((await res.json()) as Index)].filter(([p]) => mine(p))); } catch { problems.push(`index.json is not JSON (HTTP ${res.status}): not published?`); }
   for (const p of local.keys()) if (!live.has(p)) problems.push(`missing from the host: ${p}`);
   for (const p of live.keys()) if (!local.has(p)) problems.push(`on the host but not in registry/: ${p}`);
   for (const [p, h] of local) if (live.has(p) && live.get(p) !== h) problems.push(`different sha256 in the hosted index: ${p}`);

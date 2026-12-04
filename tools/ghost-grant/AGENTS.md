@@ -47,7 +47,7 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Wo
   bump a template's `version` when its command changes. `tests/registry.test.ts` and a CI step
   fail when `registry/` is stale or a template runs anything but the built CLI's
   `check --live` or `report --json`. `publish-registry.yml` mirrors it into the private
-  `ghost-grant-site` repo (deploy key `SITE_ORG_DEPLOY_KEY`, environment `registry-publish`)
+  `nhi-toolkit-site` repo, merged with the suite's other catalogs (deploy key `SITE_ORG_DEPLOY_KEY`, environment `registry-publish`)
   and `registry-drift.yml` checks the hosted copy daily; `--published` is the one build
   step that reaches the network, and it only reads.
 

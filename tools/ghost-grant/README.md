@@ -170,7 +170,7 @@ the folder you decommissioned into.
 
 [Both as a pack](https://cronsole.ai-automation-tools.dev/#/collection/ghost-grant). The catalog
 is built by `node scripts/build-registry.ts` into [`registry/`](registry/) and published to
-`https://ghost-grant.ai-automation-tools.dev/registry/`, where the gallery reads it. Until the
+`https://nhi-toolkit.ai-automation-tools.dev/registry/`, merged with the suite's other catalogs, where the gallery reads it. Until the
 first publish, the gallery links don't open the templates yet.
 
 ## 📄 Reports

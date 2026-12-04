@@ -317,7 +317,7 @@ goes to its own file, because the inventory belongs to the tool that writes it. 
 inventory's data time, so a day the other tool skips gives the same answer, not a slid window. A
 template for an export folder is on the [roadmap](docs/ROADMAP.md). The catalog is built by
 `node scripts/build-registry.ts` into [`registry/`](registry/) and published to
-`https://scope-drift-trimmer.ai-automation-tools.dev/registry/`, where the gallery reads it. Until
+`https://nhi-toolkit.ai-automation-tools.dev/registry/`, merged with the suite's other catalogs, where the gallery reads it. Until
 the first publish, the gallery links don't open the template yet.
 
 ## 🗂️ What's in here

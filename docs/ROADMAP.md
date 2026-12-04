@@ -31,13 +31,13 @@ stale, in the same commit.
 - [x] Both tool homepages (`ghost-grant-site`, `scope-drift-trimmer-site`) link the suite repo, the new demo paths and the suite clone steps — done 2026-12-04: ghost-grant-site #5, scope-drift-trimmer-site #4
 - [x] `scope-drift-trimmer` archived with a README pointing here — done 2026-12-04: scope-drift-trimmer #25. `scope-drift-trimmer-site` stays: it serves the homepage and the Cronsole catalog
 - [ ] Local clone folder renamed `Live_Apps/ghost-grant` → `Live_Apps/nhi-toolkit` and the archived clone moved to `Repos/Archive/scope-drift-trimmer`; then the four jobs' `repo`, the `fleet.json` path and REPOS.md (`Update-RepoInventory.ps1`) follow. Blocked 2026-12-04 by a process holding both folders open 🔒 Needs owner
-- [ ] One suite homepage at `nhi-toolkit.ai-automation-tools.dev` covering both tools, with one Cronsole catalog at `/registry/` holding both packs; the two tool homepages forward to it, `registry-drift.yml` checks only the new host, and Cronsole's gallery `EXTERNAL_SOURCES` lists it in place of the two old hosts
+- [x] One suite homepage at `nhi-toolkit.ai-automation-tools.dev` covering both tools, with one Cronsole catalog at `/registry/` holding both packs; the two tool homepages forward to it, `registry-drift.yml` checks only the new host, and Cronsole's gallery `EXTERNAL_SOURCES` lists it in place of the two old hosts — done 2026-12-04: `ghost-grant-site` renamed `nhi-toolkit-site` (nhi-toolkit-site #6); `publish-registry.yml` merges every `tools/<tool>/registry/`; each tool's `--published` compares only its own entries; Scope Drift Trimmer's template now points at `tools/scope-drift-trimmer` of a suite clone
 - [ ] `scope-drift-trimmer-demo.` forwards to `nhi-toolkit-demo./scope-drift-trimmer/` (a `404.html` and index redirect in the archived repo's Pages, or the record dropped) 🔒 Needs owner
 
 ## 🔗 Phase 3: Everything that named the old repos (done 2026-12-04)
 
 - [x] Routines: `fleet.json`, the two roadmap and two upstream jobs (suite repo, per-tool branches `roadmap/auto-<tool>-` and `upstream/auto-<tool>-`, prompts read `tools/<tool>/`), `org-pr-sweep` target, `surfaces.json`, `Get-RoadmapStatus.ps1` — done 2026-12-04: claude-routines bda384b
-- [x] Landing page: both cards' demo, source and quick-start links; the Pillar A line names every security tool; `docs/LINKS.md` — done 2026-12-04: landing page #111. Two cards kept, not one suite card: two tools are easier to find than one
+- [x] Landing page: both cards' demo, source and quick-start links; the Pillar A line names every security tool; `docs/LINKS.md` — done 2026-12-04: landing page #111. Replaced the same day by one suite card linking the suite homepage and demo index
 - [x] Apex cards, GitHub list and `docs/LINKS.md`; `Shared-Hosting/favicons.md` and `Icons/nhi-toolkit.svg` — done 2026-12-04
 - [x] org-docs: Agent Security Suite members table, app-homepage playbook rows, release-checklist hosts, org README repo row — done 2026-12-04 (committed by the daily Org Docs Commit job)
 - [x] `agent-skills` fetches the ghost-grant skill from `tools/ghost-grant/skills/` — done 2026-12-04: agent-skills #155

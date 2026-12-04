@@ -7,6 +7,8 @@
 </p>
 
 <p align="center">
+  <a href="https://nhi-toolkit.ai-automation-tools.dev/"><strong>Homepage »</strong></a>
+  ·
   <a href="https://nhi-toolkit-demo.ai-automation-tools.dev/"><strong>Live demos »</strong></a>
   ·
   <a href="docs/ROADMAP.md">Roadmap</a>
