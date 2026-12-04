@@ -34,7 +34,7 @@ test("unknown properties, prototype keys and bad formats are rejected", () => {
   const base = JSON.parse(fixture("empty.inventory.json").content);
   assert.equal(validateInventory({ ...base, extra: 1 })?.message, 'unknown property "extra"');
   for (const key of ["constructor", "__proto__", "toString"]) {
-    const doc = JSON.parse(JSON.stringify(base).replace("{", `{"${key}": 1, `));
+    const doc = JSON.parse(`{"${key}": 1, ${JSON.stringify(base).slice(1)}`);
     assert.equal(validateInventory(doc)?.message, `unknown property "${key}"`);
   }
   assert.match(validateInventory({ ...base, generatedAt: "yesterday" })?.message ?? "", /date-time/);

@@ -32,10 +32,19 @@ function kindOf(o: Obj): Kind | null {
   return null;
 }
 
+/** True when an @odata.context URL is Microsoft Graph's own. */
+function isGraphContext(context: string): boolean {
+  try {
+    return new URL(context).hostname === "graph.microsoft.com";
+  } catch {
+    return false;
+  }
+}
+
 /** A Graph collection page; an empty one counts when Graph's @odata.context says what it is. */
 function items(doc: unknown): Obj[] | null {
   if (!isObj(doc) || !Array.isArray(doc.value)) return null;
-  if (doc.value.length === 0) return str(doc["@odata.context"]).includes("graph.microsoft.com") ? [] : null;
+  if (doc.value.length === 0) return isGraphContext(str(doc["@odata.context"])) ? [] : null;
   return doc.value.every((o) => isObj(o) && kindOf(o) !== null) ? (doc.value as Obj[]) : null;
 }
 

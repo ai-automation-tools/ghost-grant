@@ -15,6 +15,8 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- Moved into the NHI Toolkit suite repo (`ai-automation-tools/nhi-toolkit`, `tools/scope-drift-trimmer/`) with its history; the old repo is archived.
+- An empty Entra page counts as Graph only when its `@odata.context` host is exactly `graph.microsoft.com`, not when the string merely contains it (CodeQL, on the first scan in the suite repo).
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
 
 **Fixed**
