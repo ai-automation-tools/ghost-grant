@@ -1,0 +1,17 @@
+{
+  "name": "nhi-toolkit",
+  "private": true,
+  "description": "Non-human identity tools for AI agents, bots and service accounts: trim what they were granted to what they use, and prove a retired one's credentials are dead.",
+  "license": "MIT",
+  "workspaces": [
+    "tools/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
+    "lint": "npm run lint --workspaces"
+  },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  }
+}
