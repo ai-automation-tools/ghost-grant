@@ -54,7 +54,7 @@ export class InventoryError extends Error {}
 
 export const PRODUCER = "ghost-grant";
 export const RULE_STILL_LIVE = `${PRODUCER}/credential-still-live`;
-const REPO = "https://github.com/ai-automation-tools/ghost-grant";
+const REPO = "https://github.com/ai-automation-tools/nhi-toolkit";
 
 const SCHEMA = JSON.parse(
   readFileSync(new URL("../schemas/agent-inventory.schema.json", import.meta.url), "utf8"),

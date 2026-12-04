@@ -1,4 +1,4 @@
-# Publish the Cronsole template catalog in registry/ to the homepage host,
+# Publish GhostGrant's Cronsole template catalog in tools/ghost-grant/registry/ to the homepage host,
 # https://ghost-grant.ai-automation-tools.dev/registry/, on the merge that changes it.
 #
 # The homepage is the private ai-automation-tools/ghost-grant-site repo, served by GitHub Pages (which
@@ -11,7 +11,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'registry/**'
+      - 'tools/ghost-grant/registry/**'
       - '.github/workflows/publish-registry.yml'
   workflow_dispatch:
 
@@ -30,7 +30,7 @@ permissions:
 jobs:
   publish:
     name: Mirror registry/ to ghost-grant-site
-    if: github.repository == 'ai-automation-tools/ghost-grant' && github.ref == 'refs/heads/main'
+    if: github.repository_owner == 'ai-automation-tools' && github.ref == 'refs/heads/main'
     environment: registry-publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -47,7 +47,7 @@ jobs:
 
       # Never publish a catalog the builder wouldn't write. The builder has no dependencies to install.
       - name: registry/ is current
-        working-directory: source
+        working-directory: source/tools/ghost-grant
         run: node scripts/build-registry.ts --check
 
       # A missing key fails here, by name, not at the push as an opaque permission denial.
@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf target/registry
-          cp -r source/registry target/registry
+          cp -r source/tools/ghost-grant/registry target/registry
 
       - name: Commit and push if changed
         working-directory: target

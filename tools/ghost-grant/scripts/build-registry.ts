@@ -44,8 +44,8 @@ export type Template = {
 };
 
 const REPO_PATH = {
-  key: "repoPath", label: "ghost-grant clone", type: "path", required: true,
-  help: "Absolute path to your clone of ai-automation-tools/ghost-grant, with `npm install` and `npm run build` run in it.",
+  key: "repoPath", label: "nhi-toolkit clone", type: "path", required: true,
+  help: "Absolute path to your clone of ai-automation-tools/nhi-toolkit (GhostGrant is in tools/ghost-grant), with `npm install` and `npm run build` run at its root.",
 };
 const HOME_DIR = {
   key: "homeDir", label: "GhostGrant home", type: "path", required: true,
@@ -66,7 +66,7 @@ export const TEMPLATES: Template[] = [
       + "Each token goes once to its own provider's read-only introspection endpoint and is never written "
       + "anywhere. The run exits 2 when a credential went from dead back to alive (a new ALERT) and 1 when "
       + "the check didn't run, so notify on failure. Needs bash, Node 22.18 or newer, and a clone of "
-      + "ghost-grant with `npm install` and `npm run build` run in it.",
+      + "nhi-toolkit with `npm install` and `npm run build` run at its root.",
     runtime: "bash",
     os: "cross-platform",
     category: "monitoring",
@@ -74,7 +74,7 @@ export const TEMPLATES: Template[] = [
     icon: "ShieldCheck",
     trigger: { kind: "schedule", cron: "30 6 * * *" },
     commandTemplate:
-      "bash -c \"printenv {{tokenVars}} | GHOSTGRANT_HOME='{{homeDir}}' node '{{repoPath}}/dist/cli.js' check --live\"",
+      "bash -c \"printenv {{tokenVars}} | GHOSTGRANT_HOME='{{homeDir}}' node '{{repoPath}}/tools/ghost-grant/dist/cli.js' check --live\"",
     parameters: [
       REPO_PATH,
       HOME_DIR,
@@ -86,7 +86,7 @@ export const TEMPLATES: Template[] = [
     compatibleTargets: ["cronsole-native", "linux", "macos"],
     execution: { timeoutSec: 300, retries: 0 },
     author: "ai-automation-tools",
-    version: "0.1.0",
+    version: "0.2.0",
   },
   {
     schemaVersion: "1.0",
@@ -97,7 +97,7 @@ export const TEMPLATES: Template[] = [
       + "credentials, each window's answer, any dead-to-alive flip, and the verdict (clean, dead-so-far, unknown, "
       + "alive, flipped or not-checked). It reads the local records only: no provider call, no token. The report "
       + "says what was checked and what each provider answered; it isn't signed and isn't compliance evidence. "
-      + "Needs bash, Node 22.18 or newer, and a clone of ghost-grant with `npm install` and `npm run build` run in it.",
+      + "Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
     runtime: "bash",
     os: "cross-platform",
     category: "monitoring",
@@ -105,7 +105,7 @@ export const TEMPLATES: Template[] = [
     icon: "FileText",
     trigger: { kind: "schedule", cron: "0 7 * * 1" },
     commandTemplate:
-      "bash -c \"GHOSTGRANT_HOME='{{homeDir}}' node '{{repoPath}}/dist/cli.js' report '{{agent}}' --json > '{{outputFile}}'\"",
+      "bash -c \"GHOSTGRANT_HOME='{{homeDir}}' node '{{repoPath}}/tools/ghost-grant/dist/cli.js' report '{{agent}}' --json > '{{outputFile}}'\"",
     parameters: [
       REPO_PATH,
       HOME_DIR,
@@ -121,7 +121,7 @@ export const TEMPLATES: Template[] = [
     compatibleTargets: ["cronsole-native", "linux", "macos"],
     execution: { timeoutSec: 60, retries: 0 },
     author: "ai-automation-tools",
-    version: "0.1.0",
+    version: "0.2.0",
   },
 ];
 
@@ -140,7 +140,7 @@ const TARGETS = new Set(["windows", "cronsole-native", "macos", "linux", "claude
 // clone running the read-only `check --live` (tokens on stdin) or `report --json` into a file, each value a
 // parameter. Nothing that decommissions, imports or writes a record.
 const COMMAND_SHAPE =
-  /^bash -c "(printenv \{\{\w+\}\} \| )?GHOSTGRANT_HOME='\{\{homeDir\}\}' node '\{\{repoPath\}\}\/dist\/cli\.js' (check --live|report '\{\{\w+\}\}' --json > '\{\{\w+\}\}')"$/;
+  /^bash -c "(printenv \{\{\w+\}\} \| )?GHOSTGRANT_HOME='\{\{homeDir\}\}' node '\{\{repoPath\}\}\/tools\/ghost-grant\/dist\/cli\.js' (check --live|report '\{\{\w+\}\}' --json > '\{\{\w+\}\}')"$/;
 
 export function validate(t: Template): string[] {
   const errs: string[] = [];

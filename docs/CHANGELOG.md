@@ -1,0 +1,14 @@
+<h1 align="center">📝 Changelog</h1>
+
+<p align="center">
+  <em>Suite-wide changes. Each tool's own changes are in <code>tools/&lt;tool&gt;/docs/CHANGELOG.md</code>.</em>
+</p>
+
+---
+
+## 2026-12-04
+
+- *Phase 1* Folded Scope Drift Trimmer into this repo with its history, as `tools/scope-drift-trimmer/`,
+  and moved GhostGrant to `tools/ghost-grant/`. npm workspaces with one lockfile; one CI over both
+  tools on Ubuntu and Windows; one Pages site with both demos under `/<tool>/` and an index.
+  GhostGrant's Cronsole templates point at the new path (0.2.0).

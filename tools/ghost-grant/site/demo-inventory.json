@@ -4,7 +4,7 @@
   "producer": {
     "name": "ghost-grant",
     "version": "0.0.0",
-    "url": "https://github.com/ai-automation-tools/ghost-grant"
+    "url": "https://github.com/ai-automation-tools/nhi-toolkit"
   },
   "identities": [
     {

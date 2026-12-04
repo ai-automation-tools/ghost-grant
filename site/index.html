@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NHI Toolkit demos</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="description" content="Live demos of the NHI Toolkit: Scope Drift Trimmer and GhostGrant, on fictional data.">
+  <style>
+    :root { color-scheme: dark; --bg: #060606; --fg: #e4e4e7; --muted: #a1a1aa; --line: #27272a; --accent: #2dd4bf; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 Inter, system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+    h1 { font-size: 26px; margin: 0 0 8px; }
+    p.lede { color: var(--muted); margin: 0 0 32px; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+    li a { display: block; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
+    li a:hover, li a:focus-visible { border-color: var(--accent); }
+    li strong { display: block; font-size: 17px; color: var(--accent); }
+    li span { color: var(--muted); }
+    .src-bar { display: flex; align-items: center; gap: 16px; height: 34px; padding: 0 16px; background: #0c0c0e; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .src-note { margin: 0; color: var(--muted); }
+    .src-note strong { font-weight: 600; color: var(--accent); }
+    .src-link { margin-left: auto; color: #d4d4d8; text-decoration: none; }
+    .src-link:hover { color: #fafafa; }
+  </style>
+</head>
+<body>
+  <div class="src-bar">
+    <p class="src-note"><strong>Demos</strong> &middot; fictional identities and made-up credentials. Nothing is called.</p>
+    <a class="src-link" href="https://github.com/ai-automation-tools/nhi-toolkit" target="_blank" rel="noopener">View source</a>
+  </div>
+  <main>
+    <h1>NHI Toolkit</h1>
+    <p class="lede">Tools for the access of AI agents, bots and service accounts, from the grant to the decommission.</p>
+    <ul>
+      <li><a href="./scope-drift-trimmer/"><strong>Scope Drift Trimmer</strong><span>What each identity was granted next to what it used, how good that evidence is, and a drafted trim.</span></a></li>
+      <li><a href="./ghost-grant/"><strong>GhostGrant</strong><span>A retired agent's credentials, checked dead at 24 hours, 7, 30 and 90 days, with any flip back to alive flagged.</span></a></li>
+    </ul>
+  </main>
+</body>
+</html>

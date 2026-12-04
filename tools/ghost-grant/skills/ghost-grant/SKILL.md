@@ -11,7 +11,7 @@ description: >-
   credentials", "verify revocation", "schedule re-checks of a retired agent", "read a
   GhostGrant report or verdict", or wants to import/export an Agent Security Suite
   inventory. Defensive use only, on credentials the user owns. Source:
-  github.com/ai-automation-tools/ghost-grant (MIT).
+  github.com/ai-automation-tools/nhi-toolkit (MIT).
 ---
 
 # GhostGrant
@@ -30,14 +30,15 @@ There is no npm package or release yet (`ghostgrant` is not on the npm registry)
 from the repo; Node 22.18 or newer, npm:
 
 ```bash
-git clone https://github.com/ai-automation-tools/ghost-grant.git
-cd ghost-grant
-npm install
+git clone https://github.com/ai-automation-tools/nhi-toolkit.git
+cd nhi-toolkit
+npm install              # at the suite root (npm workspaces)
+cd tools/ghost-grant
 npm run build            # writes dist/cli.js (and the demo page to _site/site/)
 node dist/cli.js --help
 ```
 
-Below, `ghostgrant` means `node <clone>/dist/cli.js`. Run `--help` once and trust it over
+Below, `ghostgrant` means `node <clone>/tools/ghost-grant/dist/cli.js`. Run `--help` once and trust it over
 this file if they differ.
 
 ## Commands

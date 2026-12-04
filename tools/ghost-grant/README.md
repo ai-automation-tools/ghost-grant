@@ -11,20 +11,20 @@
 </p>
 
 <p align="center">
-  <a href="https://ghost-grant-demo.ai-automation-tools.dev/">View Demo</a>
+  <a href="https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/">View Demo</a>
   ·
   <a href="docs/ROADMAP.md">Roadmap</a>
   ·
-  <a href="https://github.com/ai-automation-tools/ghost-grant/issues">Report Bug</a>
+  <a href="https://github.com/ai-automation-tools/nhi-toolkit/issues">Report Bug</a>
   ·
-  <a href="https://github.com/ai-automation-tools/ghost-grant/issues">Request Feature</a>
+  <a href="https://github.com/ai-automation-tools/nhi-toolkit/issues">Request Feature</a>
 </p>
 
 <p align="center">
-  <a href="https://ghost-grant-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/live_demo-ghost--grant--demo.ai--automation--tools.dev-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Live demo at ghost-grant-demo.ai-automation-tools.dev"></a>
+  <a href="https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/"><img src="https://img.shields.io/badge/live_demo-ghost--grant--demo.ai--automation--tools.dev-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Live demo at nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/"></a>
   <img src="https://img.shields.io/badge/status-MVP_Prototype-F59E0B?style=for-the-badge" alt="Status: MVP prototype">
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/plan-ROADMAP-8B5CF6?style=for-the-badge" alt="Roadmap"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -67,7 +67,7 @@ It is a local CLI. There's no GhostGrant server, no account, and no telemetry.
 | **`ghostgrant report <agent>`** | ✅ A dated plain-text report of every check for one agent and what it found, or the same data with `--json`. [Reports](#-reports) |
 | **Agent Security Suite inventories** | ✅ `ghostgrant import <inventory.json>` records every retired identity in the suite's shared format; `ghostgrant export --format inventory` writes the checks back as `lastVerifiedDeadAt` and `critical` findings. Both validate against the vendored schema. [Inventory format](docs/inventory.md) |
 | **AWS IAM, Okta, Google Workspace** | Slices 5 to 7 |
-| **Static demo dashboard** | ✅ `site/` renders a bundled report for a fictional agent (GitHub credentials, every window, one flip) with the CLI's own `Report` type. `npm run build` writes it to `_site/site/`, and the Pages workflow publishes it to [ghost-grant-demo.ai-automation-tools.dev](https://ghost-grant-demo.ai-automation-tools.dev/) on every push to `main`. The page links the same sample as a downloadable inventory |
+| **Static demo dashboard** | ✅ `site/` renders a bundled report for a fictional agent (GitHub credentials, every window, one flip) with the CLI's own `Report` type. `npm run build` writes it to `_site/site/`, and the Pages workflow publishes it to [nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) on every push to `main`. The page links the same sample as a downloadable inventory |
 
 ## 🚫 What it won't do
 
@@ -100,8 +100,9 @@ These are out of scope on purpose, so please don't open an issue asking for them
 ## 🚀 Quick start
 
 ```bash
-# 1. Install dependencies (Node 22.18 or newer)
-npm install
+# 1. Clone the suite and install (Node 22.18 or newer); GhostGrant lives in tools/ghost-grant
+git clone https://github.com/ai-automation-tools/nhi-toolkit.git
+cd nhi-toolkit && npm install && cd tools/ghost-grant
 
 # 2. Build the CLI into dist/ and the demo page into _site/site/
 npm run build
@@ -224,7 +225,7 @@ carries each credential's last dead answer as `lastVerifiedDeadAt`, and a critic
 | [**🤖 skills/**](skills/ghost-grant/SKILL.md) | An agent skill that teaches Claude Code, Codex and other coding agents to install and run GhostGrant and read its output. Copy `skills/ghost-grant/` into your agent's skills folder. |
 | [**🧪 tests/**](tests/cli.test.ts) | Tests for `node --test`, run straight from TypeScript. |
 | [**🔒 SECURITY.md**](SECURITY.md) | How to report a vulnerability, and why every token-shaped fixture here is fake. |
-| [**⚙️ .github/workflows/**](.github/workflows/ci.yml) | CI: `npm ci`, lint, test and build on every push to `main` and every PR. `pages.yml` deploys the demo page on every push to `main`. `publish-registry.yml` mirrors `registry/` into the homepage repo when it changes on `main`, and `registry-drift.yml` checks the hosted copy daily. |
+| [**⚙️ .github/workflows/**](../../.github/workflows/ci.yml) | CI: `npm ci`, lint, test and build on every push to `main` and every PR. `pages.yml` deploys the demo page on every push to `main`. `publish-registry.yml` mirrors `registry/` into the homepage repo when it changes on `main`, and `registry-drift.yml` checks the hosted copy daily. |
 | [**🤖 AGENTS.md**](AGENTS.md) | Standing orders for the agent that works the roadmap each week. Claude Code reads it directly too. |
 
 ## 🔗 Related repositories
@@ -238,7 +239,7 @@ carries each credential's last dead answer as `lastVerifiedDeadAt`, and a critic
 ---
 
 <p align="center">
-  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> on <a href="https://nodejs.org/">Node.js</a> · <a href="docs/README.md">Docs</a> · <a href="LICENSE">MIT License</a>
+  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> on <a href="https://nodejs.org/">Node.js</a> · <a href="docs/README.md">Docs</a> · <a href="../../LICENSE">MIT License</a>
 </p>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

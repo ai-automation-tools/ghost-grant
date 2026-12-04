@@ -13,16 +13,16 @@
 <p align="center">
   <a href="docs/ROADMAP.md">Roadmap</a>
   ·
-  <a href="https://github.com/ai-automation-tools/scope-drift-trimmer/issues">Report Bug</a>
+  <a href="https://github.com/ai-automation-tools/nhi-toolkit/issues">Report Bug</a>
   ·
-  <a href="https://github.com/ai-automation-tools/scope-drift-trimmer/issues">Request Feature</a>
+  <a href="https://github.com/ai-automation-tools/nhi-toolkit/issues">Request Feature</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-active-2ea44f?style=for-the-badge" alt="Status: active">
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/plan-ROADMAP-8B5CF6?style=for-the-badge" alt="Roadmap"></a>
-  <a href="https://scope-drift-trimmer-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge" alt="Live Demo"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://nhi-toolkit-demo.ai-automation-tools.dev/scope-drift-trimmer/"><img src="https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge" alt="Live Demo"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -86,7 +86,8 @@ fixtures only; a file you load into it is analyzed in your browser and never upl
 It isn't on npm yet, so install `sdt` from a clone, with Node 22.18 or newer:
 
 ```bash
-npm install          # dev dependencies only; there are no runtime dependencies
+git clone https://github.com/ai-automation-tools/nhi-toolkit.git
+cd nhi-toolkit && npm install && cd tools/scope-drift-trimmer   # dev dependencies only
 npm run build        # compiles src/ to dist/
 npm pack             # writes scope-drift-trimmer-0.0.0.tgz
 npm install --global ./scope-drift-trimmer-0.0.0.tgz
@@ -356,5 +357,5 @@ Agents working this repo read [AGENTS.md](AGENTS.md) first. Security reports go 
 ---
 
 <p align="center">
-  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="docs/README.md">Docs</a> · <a href="LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
+  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="docs/README.md">Docs</a> · <a href="../../LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
 </p>

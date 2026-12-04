@@ -59,7 +59,7 @@ Prints every record as one schema-valid inventory on stdout, so
   `ghost-grant:<agent>`. Its credentials are named `<provider>:<prefix>:<n>`, a type the
   schema doesn't list becomes `other`, and the manifest's salted hashes stay out.
 
-The [demo page](https://ghost-grant-demo.ai-automation-tools.dev/) links its sample as an
+The [demo page](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) links its sample as an
 inventory, `site/demo-inventory.json`, which is this export of the demo record.
 
 ## Use it with ASCC

@@ -33,7 +33,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 **Docs**
 - Roadmap refresh: a new Next slices item, **Entra Agent ID identities in the Entra import**: agent identities come in as `ai-agent`, with their sponsor as the accountable owner. Why now: Entra Agent ID is generally available and `agentIdentity` is in Graph v1.0 (docs of 2026-10-23 and 2026-11-02), and the importer labels these agents `oauth-app` and ignores their sponsors.
-- README: status badge now active (was incubating), and the Live Demo badge links to `https://scope-drift-trimmer-demo.ai-automation-tools.dev/`.
+- README: status badge now active (was incubating), and the Live Demo badge links to `https://nhi-toolkit-demo.ai-automation-tools.dev/scope-drift-trimmer/`.
 - ROADMAP: ticked the deploy key item: deploy key with write access on `scope-drift-trimmer-site`; its private half is `SITE_ORG_DEPLOY_KEY` in this repo's `registry-publish` environment, which only `main` can use, so the publish workflow must set `environment: registry-publish`.
 - Upstream check, 2026-11-25: every `docs/UPSTREAMS.md` row read against its source, no code drift found. The consent-script row now says the demo page doesn't load `consent.js`; the Toolchain table has the registry's latest majors; the GitHub Actions and ESLint 10 bumps are queued on the roadmap. *Next slices*
 - The demo is live at `https://ai-automation-tools.dev/scope-drift-trimmer/` (build stamp `b5e2972`); the README hero has a Live Demo badge and the early-warning note no longer says the page is still to go live. *Public release*
